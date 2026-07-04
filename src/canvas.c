@@ -1,4 +1,5 @@
 #include "../include/canvas.h"
+#include <stdio.h>
 
 Canvas *canvas_create(int width, int height)
 {

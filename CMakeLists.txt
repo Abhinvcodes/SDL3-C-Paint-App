@@ -26,7 +26,7 @@ set(SDL_CAMERA OFF CACHE BOOL "" FORCE)
 add_subdirectory(vendored/SDL EXCLUDE_FROM_ALL)
 
 # Create the executable (WIN32 removed)
-add_executable(hello src/main.c src/canvas.c hello.c)
+add_executable(hello src/main.c src/canvas.c src/app.c src/main.c)
 
 # Link to SDL3
 target_link_libraries(hello PRIVATE SDL3::SDL3)
