@@ -82,22 +82,28 @@ SDL_AppResult app_event(App *app, SDL_Event *event)
     {
         return SDL_APP_SUCCESS;
     }
-
+    // if any mouse button pressed
     if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN)
     {
+        // if left mouse button pressed
         if (event->button.button == SDL_BUTTON_LEFT)
         {
+            // set app is drawing bool to true
             app->is_drawing = true;
+            // call the on mouse down function for current tool
             if (app->current_tool && app->current_tool->on_mouse_down)
             {
                 app->current_tool->on_mouse_down(app->current_tool, (int)event->button.x, (int)event->button.y, app->canvas, app->current_color);
             }
         }
     }
-    else if (event->type == SDL_EVENT_MOUSE_MOTION)
+    // if mouse is in motion while drawing is active
+    else if (event->type == SDL_EVENT_MOUSE_MOTION && app->is_drawing)
     {
+        // check if mouse is drawing something
         if (app->is_drawing)
         {
+            // call the on mouse move function
             if (app->current_tool && app->current_tool->on_mouse_move)
             {
                 // Notice we use event->motion here instead of event->button!
