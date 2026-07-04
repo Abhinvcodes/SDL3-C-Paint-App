@@ -1,0 +1,6 @@
+# Exclude the entire CMake build artifacts folder
+build/
+
+# Ignore local VS Code settings/history cache if they pop up
+.vscode/
+.CMakeTools/
