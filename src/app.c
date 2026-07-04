@@ -1,5 +1,6 @@
 #include "../include/app.h"
 #include <stdio.h>
+#include "../include/brush_tool.h"
 
 SDL_AppResult app_init(App *app)
 {
@@ -43,9 +44,12 @@ SDL_AppResult app_init(App *app)
     }
 
     // 5. Initialize the state variables
-    app->current_color = 0xFFFFFFFF; // Pure white start color
+    app->current_color = 0x000000FF; // some color
     app->is_drawing = false;
     app->current_tool = NULL; // We will build tools next!
+
+    // 6. Initialise the tools
+    app->current_tool = brush_tool_create();
 
     return SDL_APP_CONTINUE;
 }
@@ -76,7 +80,41 @@ SDL_AppResult app_event(App *app, SDL_Event *event)
 {
     if (event->type == SDL_EVENT_QUIT)
     {
-        return SDL_APP_SUCCESS; // Signal SDL3 to exit cleanly
+        return SDL_APP_SUCCESS;
+    }
+
+    if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+    {
+        if (event->button.button == SDL_BUTTON_LEFT)
+        {
+            app->is_drawing = true;
+            if (app->current_tool && app->current_tool->on_mouse_down)
+            {
+                app->current_tool->on_mouse_down(app->current_tool, (int)event->button.x, (int)event->button.y, app->canvas, app->current_color);
+            }
+        }
+    }
+    else if (event->type == SDL_EVENT_MOUSE_MOTION)
+    {
+        if (app->is_drawing)
+        {
+            if (app->current_tool && app->current_tool->on_mouse_move)
+            {
+                // Notice we use event->motion here instead of event->button!
+                app->current_tool->on_mouse_move(app->current_tool, (int)event->motion.x, (int)event->motion.y, app->canvas, app->current_color);
+            }
+        }
+    }
+    else if (event->type == SDL_EVENT_MOUSE_BUTTON_UP)
+    {
+        if (event->button.button == SDL_BUTTON_LEFT)
+        {
+            app->is_drawing = false;
+            if (app->current_tool && app->current_tool->on_mouse_up)
+            {
+                app->current_tool->on_mouse_up(app->current_tool, (int)event->button.x, (int)event->button.y, app->canvas, app->current_color);
+            }
+        }
     }
     return SDL_APP_CONTINUE;
 }
@@ -92,5 +130,7 @@ void app_quit(App *app)
         SDL_DestroyRenderer(app->renderer);
     if (app->window)
         SDL_DestroyWindow(app->window);
+    if (app->current_tool && app->current_tool->destroy)
+        app->current_tool->destroy(app->current_tool);
     SDL_Quit();
 }

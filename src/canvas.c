@@ -13,7 +13,9 @@ Canvas *canvas_create(int width, int height)
     canvas->height = height;
     canvas->width = width;
 
-    canvas->pixels = (uint32_t *)calloc(width * height, sizeof(uint32_t));
+    canvas->pixels = (uint32_t *)malloc(sizeof(uint32_t) * height * width);
+    for (int i = 0; i < height * width; i++)
+        canvas->pixels[i] = 0xFFFFFFFF;
     if (canvas->pixels == NULL)
     {
         printf("\nERROR: PIXEL ARRAY COULD NOT BE CREATED\n");
