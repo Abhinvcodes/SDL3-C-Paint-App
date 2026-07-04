@@ -7,7 +7,7 @@ A lightweight, hardware-accelerated desktop painting application built with C an
 - **Minimalist Footprint:** Leverages native OS windowing frameworks (Wayland/X11) via SDL3, with all non-essential features (audio, camera, joysticks, haptics) aggressively stripped away to minimize runtime overhead and external dependencies.
 - **Hardware Accelerated:** Built-in support for modern render targets including OpenGL, OpenGLES, and Vulkan.
 - **Self-Contained Dependency Pipeline:** Integrates the upstream SDL3 codebase directly via Git Submodules, decoupling local builds from global package configurations.
-
+- Designed around SDL3’s modern event-driven lifecycle API, utilizing Inversion of Control (IoC) patterns to separate event handling from frame rendering.
 ---
 
 ## 🛠️ Project Structure
