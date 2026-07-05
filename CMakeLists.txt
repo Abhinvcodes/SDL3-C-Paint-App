@@ -25,8 +25,8 @@ set(SDL_CAMERA OFF CACHE BOOL "" FORCE)
 # Now add SDL safely without it crying about missing audio/controller libraries
 add_subdirectory(vendored/SDL EXCLUDE_FROM_ALL)
 
-# Create the executable (WIN32 removed)
-add_executable(hello src/main.c src/canvas.c src/app.c src/main.c src/tool.c)
+# Create the executable
+add_executable(hello src/main.c src/canvas.c src/app.c src/main.c src/tool.c src/history.c)
 
 # Link to SDL3
 target_link_libraries(hello PRIVATE SDL3::SDL3)

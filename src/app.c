@@ -54,6 +54,12 @@ SDL_AppResult app_init(App *app)
     // 7. create the Undo and Redo stacks
     app->redo_stack = history_create(800, 600);
     app->undo_stack = history_create(800, 600);
+    if (!app->undo_stack || !app->redo_stack)
+    {
+        SDL_Log("History Stack Creation Error");
+        // ... add your standard cleanup teardown cascades here ...
+        return SDL_APP_FAILURE;
+    }
 
     return SDL_APP_CONTINUE;
 }
@@ -92,6 +98,12 @@ SDL_AppResult app_event(App *app, SDL_Event *event)
         // if left mouse button pressed
         if (event->button.button == SDL_BUTTON_LEFT)
         {
+            // 1. Save current pristine state to undo history before making changes
+            history_push(app->undo_stack, app->canvas->pixels);
+
+            // 2. Clear redo timeline because a new action breaks the forward chain
+            history_clear(app->redo_stack);
+
             // set app is drawing bool to true
             app->is_drawing = true;
             // call the on mouse down function for current tool
@@ -126,6 +138,48 @@ SDL_AppResult app_event(App *app, SDL_Event *event)
             }
         }
     }
+    // if a key is pressed
+    if (event->type == SDL_EVENT_KEY_DOWN)
+    {
+        // Check if Ctrl (or Cmd on Mac) is being held down
+        bool ctrl_pressed = (event->key.mod & SDL_KMOD_CTRL);
+
+        if (ctrl_pressed)
+        {
+            // Ctrl + Z (Undo)
+            if (event->key.key == SDLK_Z)
+            {
+                uint32_t *old_pixels = history_pop(app->undo_stack);
+                if (old_pixels)
+                {
+                    // Save our current live frame onto the redo stack so we can reverse this undo later!
+                    history_push(app->redo_stack, app->canvas->pixels);
+
+                    // Overwrite our canvas pixel buffer with the historical frame data
+                    size_t frame_size = app->canvas->width * app->canvas->height * sizeof(uint32_t);
+                    memcpy(app->canvas->pixels, old_pixels, frame_size);
+
+                    // Pop returned an allocated block we now own; free it to prevent a leak!
+                    free(old_pixels);
+                }
+            }
+            // Ctrl + Y (Redo)
+            else if (event->key.key == SDLK_Y)
+            {
+                uint32_t *forward_pixels = history_pop(app->redo_stack);
+                if (forward_pixels)
+                {
+                    // Push current state to undo before moving forward
+                    history_push(app->undo_stack, app->canvas->pixels);
+
+                    size_t frame_size = app->canvas->width * app->canvas->height * sizeof(uint32_t);
+                    memcpy(app->canvas->pixels, forward_pixels, frame_size);
+
+                    free(forward_pixels);
+                }
+            }
+        }
+    }
     return SDL_APP_CONTINUE;
 }
 
@@ -142,5 +196,9 @@ void app_quit(App *app)
         SDL_DestroyWindow(app->window);
     if (app->current_tool && app->current_tool->destroy)
         app->current_tool->destroy(app->current_tool);
+    if (app->undo_stack)
+        history_destroy(app->undo_stack);
+    if (app->redo_stack)
+        history_destroy(app->redo_stack);
     SDL_Quit();
 }

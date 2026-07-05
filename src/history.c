@@ -1,4 +1,4 @@
-#include "history.h"
+#include "../include/history.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
