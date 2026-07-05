@@ -2,6 +2,7 @@
 #include <SDL3/SDL.h>
 #include "canvas.h"
 #include "tool.h"
+#include "history.h"
 
 typedef struct
 {
@@ -12,6 +13,10 @@ typedef struct
     Tool *current_tool;     // Pointer to the active tool behavior
     uint32_t current_color; // The current drawing color (e.g., 0xFFFFFFFF)
     bool is_drawing;        // Mouse state tracking
+
+    // Two instances of the exact same data structure shape to get the REDO and UNDO stacks
+    HistoryStack *undo_stack;
+    HistoryStack *redo_stack;
 } App;
 
 // Hook declarations for the main callback functions

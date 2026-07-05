@@ -51,6 +51,10 @@ SDL_AppResult app_init(App *app)
     // 6. Initialise the tools
     app->current_tool = brush_tool_create();
 
+    // 7. create the Undo and Redo stacks
+    app->redo_stack = history_create(800, 600);
+    app->undo_stack = history_create(800, 600);
+
     return SDL_APP_CONTINUE;
 }
 SDL_AppResult app_iterate(App *app)
